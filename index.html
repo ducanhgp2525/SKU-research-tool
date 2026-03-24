@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKU Research Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* ── Reset & Base ─────────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --teal:       #1D9E75;
+    --teal-d:     #0F6E56;
+    --teal-l:     #E1F5EE;
+    --teal-m:     #9FE1CB;
+    --blue:       #185FA5;
+    --blue-l:     #E6F1FB;
+    --amber:      #BA7517;
+    --amber-l:    #FAEEDA;
+    --red:        #A32D2D;
+    --red-l:      #FCEBEB;
+    --green:      #3B6D11;
+    --green-l:    #EAF3DE;
+    --gray:       #5F5E5A;
+    --gray-l:     #F1EFE8;
+    --ink:        #1A1A18;
+    --ink2:       #3D3D3A;
+    --ink3:       #73726C;
+    --ink4:       #9C9A92;
+    --surface:    #FAFAF8;
+    --surface2:   #F4F3EF;
+    --surface3:   #EEEDEA;
+    --border:     rgba(0,0,0,0.10);
+    --border2:    rgba(0,0,0,0.06);
+    --shadow:     0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md:  0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  }
+  html { font-size: 15px; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Layout ───────────────────────────────────────────────────────────── */
+  .app { display: flex; height: 100vh; overflow: hidden; }
+  .sidebar {
+    width: 240px; min-width: 240px;
+    background: var(--ink);
+    color: #fff;
+    display: flex; flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .content { flex: 1; overflow-y: auto; padding: 28px 32px; }
+
+  /* ── Sidebar ──────────────────────────────────────────────────────────── */
+  .sidebar-brand {
+    padding: 22px 20px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .brand-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+  .brand-sub {
+    font-size: 11px; color: rgba(255,255,255,0.4);
+    margin-top: 2px; font-family: 'DM Mono', monospace;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  .sidebar-session {
+    padding: 14px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.04);
+  }
+  .session-label { font-size: 10px; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .session-name { font-size: 13px; color: rgba(255,255,255,0.85); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .nav-group { padding: 10px 0; }
+  .nav-group-label {
+    font-size: 10px; color: rgba(255,255,255,0.25);
+    padding: 6px 20px 4px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    font-family: 'DM Mono', monospace;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 20px;
+    cursor: pointer;
+    font-size: 13px; color: rgba(255,255,255,0.5);
+    transition: all 0.15s;
+    position: relative;
+  }
+  .nav-item:hover { color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.05); }
+  .nav-item.active {
+    color: #fff;
+    background: rgba(255,255,255,0.08);
+  }
+  .nav-item.active::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 2px; background: var(--teal);
+    border-radius: 0 2px 2px 0;
+  }
+  .nav-num {
+    width: 20px; height: 20px; border-radius: 5px;
+    background: rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600;
+    font-family: 'DM Mono', monospace;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .nav-item.active .nav-num { background: var(--teal); color: #fff; }
+  .nav-item.done .nav-num { background: rgba(29,158,117,0.25); color: var(--teal-m); }
+  .nav-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    margin-left: auto; flex-shrink: 0;
+    background: rgba(255,255,255,0.12);
+    transition: background 0.2s;
+  }
+  .nav-item.done .nav-dot { background: var(--teal); }
+  .nav-item.active .nav-dot { background: var(--amber); }
+
+  .sidebar-bottom {
+    margin-top: auto; padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .btn-new-session {
+    width: 100%; padding: 9px 12px;
+    background: var(--teal); color: #fff; border: none;
+    border-radius: 8px;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; font-family: 'Inter', sans-serif;
+    transition: opacity 0.15s;
+  }
+  .btn-new-session:hover { opacity: 0.88; }
+
+  /* ── Topbar ───────────────────────────────────────────────────────────── */
+  .topbar {
+    height: 52px; display: flex; align-items: center;
+    padding: 0 32px;
+    background: #fff; border-bottom: 1px solid var(--border2);
+    gap: 12px; flex-shrink: 0;
+  }
+  .topbar-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 600; color: var(--ink);
+  }
+  .topbar-tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 4px;
+    background: var(--teal-l); color: var(--teal-d);
+    font-weight: 500; font-family: 'DM Mono', monospace;
+    white-space: nowrap;
+  }
+  .topbar-tag.human { background: var(--amber-l); color: var(--amber); }
+  .topbar-actions { display: flex; gap: 8px; margin-left: auto; align-items: center; }
+  .btn {
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: transparent; color: var(--ink2);
+    font-size: 13px; cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.15s; white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface2); border-color: var(--border); }
+  .btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn.primary:hover { background: var(--teal-d); border-color: var(--teal-d); }
+  .btn.sm { padding: 4px 10px; font-size: 12px; }
+  .btn.ghost { border-color: transparent; color: var(--ink3); }
+  .btn.ghost:hover { background: var(--surface2); border-color: var(--border2); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── Progress bar ─────────────────────────────────────────────────────── */
+  .progress-track {
+    display: flex; gap: 0;
+    margin-bottom: 24px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .progress-track::-webkit-scrollbar { height: 0; }
+  .ps {
+    flex: 1; min-width: 64px;
+    display: flex; flex-direction: column; align-items: center;
+    position: relative;
+  }
+  .ps:not(:last-child)::after {
+    content: '';
+    position: absolute; top: 10px; left: 50%; right: -50%;
+    height: 1px; background: var(--border);
+    z-index: 0;
+  }
+  .ps.done:not(:last-child)::after { background: var(--teal); }
+  .ps-circle {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 600; color: var(--ink4);
+    position: relative; z-index: 1;
+    font-family: 'DM Mono', monospace;
+    transition: all 0.2s;
+  }
+  .ps.done .ps-circle { background: var(--teal); border-color: var(--teal); color: #fff; font-size: 10px; }
+  .ps.active .ps-circle { border-color: var(--teal); color: var(--teal); background: var(--teal-l); }
+  .ps-label { font-size: 9px; color: var(--ink4); margin-top: 5px; text-align: center; white-space: nowrap; }
+  .ps.active .ps-label, .ps.done .ps-label { color: var(--teal); font-weight: 500; }
+
+  /* ── Step header ──────────────────────────────────────────────────────── */
+  .step-head { margin-bottom: 20px; }
+  .step-title-row { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px; font-weight: 700; color: var(--ink);
+  }
+  .step-desc { font-size: 13px; color: var(--ink3); line-height: 1.6; }
+
+  /* ── Cards & Grid ─────────────────────────────────────────────────────── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .card-title { font-size: 12px; font-weight: 600; color: var(--ink2); text-transform: uppercase; letter-spacing: 0.04em; }
+  .card-actions { display: flex; gap: 6px; }
+
+  /* ── Form elements ─────────────────────────────────────────────────────── */
+  label { font-size: 12px; font-weight: 500; color: var(--ink3); display: block; margin-bottom: 5px; }
+  input[type=text], input[type=url], input[type=number], textarea, select {
+    width: 100%;
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    appearance: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(29,158,117,0.1);
+    background: #fff;
+  }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.55; }
+  .field { margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .field-row.three { grid-template-columns: 1fr 1fr 1fr; }
+
+  /* ── Banners ──────────────────────────────────────────────────────────── */
+  .banner {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 11px 14px; border-radius: 9px;
+    font-size: 13px; line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .banner-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .banner.tip { background: var(--teal-l); color: var(--teal-d); }
+  .banner.warn { background: var(--amber-l); color: var(--amber); }
+  .banner.danger { background: var(--red-l); color: var(--red); }
+  .banner.info { background: var(--blue-l); color: var(--blue); }
+
+  /* ── Prompt box ───────────────────────────────────────────────────────── */
+  .prompt-block {
+    background: var(--ink);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .prompt-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .prompt-label {
+    font-size: 11px; color: rgba(255,255,255,0.35);
+    font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .btn-copy {
+    font-size: 11px; padding: 3px 9px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 5px; background: transparent; color: rgba(255,255,255,0.5);
+    cursor: pointer; font-family: 'Inter', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn-copy:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.85); }
+  .prompt-text {
+    padding: 14px;
+    font-family: 'DM Mono', monospace; font-size: 12px;
+    color: rgba(255,255,255,0.72);
+    line-height: 1.7; white-space: pre-wrap; word-break: break-word;
+    max-height: 240px; overflow-y: auto;
+  }
+  .prompt-text::-webkit-scrollbar { width: 4px; }
+  .prompt-text::-webkit-scrollbar-track { background: transparent; }
+  .prompt-text::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+  .prompt-text .bracket { color: #9FE1CB; font-weight: 500; }
+
+  /* ── Checklist ────────────────────────────────────────────────────────── */
+  .checklist { display: flex; flex-direction: column; gap: 2px; }
+  .chk {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer;
+    transition: background 0.1s;
+  }
+  .chk:hover { background: var(--surface2); }
+  .chk input[type=checkbox] { width: 15px; height: 15px; margin-top: 1px; accent-color: var(--teal); cursor: pointer; flex-shrink: 0; }
+  .chk span { font-size: 13px; color: var(--ink2); line-height: 1.5; }
+  .chk.done span { text-decoration: line-through; color: var(--ink4); }
+  .chk-progress {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border-radius: 8px;
+    font-size: 12px; margin-top: 8px;
+  }
+  .chk-bar { flex: 1; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .chk-bar-fill { height: 100%; background: var(--teal); border-radius: 2px; transition: width 0.3s; }
+
+  /* ── SKU list ─────────────────────────────────────────────────────────── */
+  .sku-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border: 1px solid var(--border2);
+    border-radius: 9px; cursor: pointer; margin-bottom: 6px;
+    transition: all 0.15s; background: #fff;
+  }
+  .sku-row:hover { border-color: var(--border); box-shadow: var(--shadow); }
+  .sku-row.selected { border-color: var(--teal); background: var(--teal-l); }
+  .sku-name { font-size: 13px; font-weight: 500; flex: 1; color: var(--ink); }
+  .sku-meta { font-size: 11px; color: var(--ink4); }
+
+  /* ── Badges ───────────────────────────────────────────────────────────── */
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px; border-radius: 4px;
+    font-size: 11px; font-weight: 600;
+    font-family: 'DM Mono', monospace; white-space: nowrap;
+  }
+  .badge-proceed { background: var(--green-l); color: var(--green); }
+  .badge-test { background: var(--amber-l); color: var(--amber); }
+  .badge-skip { background: var(--red-l); color: var(--red); }
+  .badge-draft { background: var(--blue-l); color: var(--blue); }
+  .badge-teal { background: var(--teal-l); color: var(--teal-d); }
+
+  /* ── Metric cards ─────────────────────────────────────────────────────── */
+  .metric-card {
+    background: var(--surface2);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .metric-label { font-size: 11px; color: var(--ink4); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .metric-val { font-size: 24px; font-weight: 500; color: var(--ink); font-family: 'Syne', sans-serif; }
+  .metric-target { font-size: 11px; color: var(--ink4); margin-top: 2px; }
+  .metric-val.good { color: var(--green); }
+  .metric-val.bad { color: var(--red); }
+
+  /* ── Score sliders ────────────────────────────────────────────────────── */
+  .score-container { display: flex; flex-direction: column; gap: 10px; }
+  .score-row { display: flex; align-items: center; gap: 12px; }
+  .score-row-label { font-size: 12px; color: var(--ink3); width: 120px; flex-shrink: 0; }
+  .score-slider { flex: 1; appearance: none; height: 5px; border-radius: 3px; background: var(--surface3); cursor: pointer; }
+  .score-slider::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--teal); cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+  .score-num { font-size: 14px; font-weight: 600; width: 20px; text-align: center; color: var(--teal); font-family: 'DM Mono', monospace; }
+  .score-total-badge {
+    text-align: center; padding: 10px;
+    background: var(--teal-l); border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 700; color: var(--teal-d);
+    margin-top: 6px;
+  }
+
+  /* ── Verdict cards ────────────────────────────────────────────────────── */
+  .verdict-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .verdict-card {
+    padding: 12px 10px; border-radius: 9px;
+    border: 1.5px solid var(--border);
+    cursor: pointer; text-align: center; transition: all 0.15s;
+    background: #fff;
+  }
+  .verdict-card:hover { border-color: var(--border); box-shadow: var(--shadow); }
+  .verdict-card.v-proceed { background: var(--green-l); border-color: var(--green); }
+  .verdict-card.v-test    { background: var(--amber-l); border-color: var(--amber); }
+  .verdict-card.v-skip    { background: var(--red-l);   border-color: var(--red); }
+  .verdict-card .vt { font-size: 13px; font-weight: 700; font-family: 'DM Mono', monospace; }
+  .verdict-card .vd { font-size: 11px; color: var(--ink3); margin-top: 3px; }
+
+  /* ── Attach / Links ───────────────────────────────────────────────────── */
+  .attach-zone {
+    border: 1.5px dashed var(--border);
+    border-radius: 9px; padding: 14px 16px;
+    text-align: center; cursor: pointer; transition: all 0.15s;
+    margin-bottom: 10px;
+  }
+  .attach-zone:hover { border-color: var(--teal); background: var(--teal-l); }
+  .attach-zone p { font-size: 12px; color: var(--ink4); margin-top: 4px; }
+  .attach-icon { font-size: 22px; opacity: 0.35; }
+  .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chip {
+    display: flex; align-items: center; gap: 5px;
+    padding: 4px 9px; background: var(--blue-l);
+    border-radius: 5px; font-size: 11px; color: var(--blue);
+  }
+  .chip button { background: none; border: none; cursor: pointer; color: inherit; font-size: 14px; line-height: 1; padding: 0; opacity: 0.6; }
+  .chip button:hover { opacity: 1; }
+  .link-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px; border: 1px solid var(--border2);
+    border-radius: 7px; margin-bottom: 5px; background: #fff;
+  }
+  .link-item a { font-size: 12px; color: var(--blue); text-decoration: none; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .link-item a:hover { text-decoration: underline; }
+  .link-date { font-size: 10px; color: var(--ink4); flex-shrink: 0; }
+  .link-input-row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .link-input-row input { flex: 1; }
+
+  /* ── Tabs ─────────────────────────────────────────────────────────────── */
+  .tabs { display: flex; border-bottom: 1px solid var(--border2); margin-bottom: 16px; overflow-x: auto; }
+  .tabs::-webkit-scrollbar { height: 0; }
+  .tab {
+    padding: 9px 14px; font-size: 13px; cursor: pointer;
+    color: var(--ink4); border-bottom: 2px solid transparent;
+    margin-bottom: -1px; transition: all 0.15s; white-space: nowrap;
+  }
+  .tab:hover { color: var(--ink2); }
+  .tab.active { color: var(--teal); border-bottom-color: var(--teal); font-weight: 500; }
+
+  /* ── KPI inputs ───────────────────────────────────────────────────────── */
+  .kpi-input { width: 100%; border: none; background: transparent; font-size: 22px; font-weight: 500; font-family: 'Syne', sans-serif; color: var(--ink); padding: 4px 0; }
+  .kpi-input:focus { outline: none; }
+  .kpi-input.good { color: var(--green); }
+  .kpi-input.bad  { color: var(--red); }
+
+  /* ── Empty state ──────────────────────────────────────────────────────── */
+  .empty {
+    text-align: center; padding: 36px 20px; color: var(--ink4);
+  }
+  .empty-icon { font-size: 36px; opacity: 0.25; margin-bottom: 10px; }
+  .empty-title { font-size: 14px; font-weight: 600; color: var(--ink3); margin-bottom: 4px; }
+  .empty-sub { font-size: 12px; line-height: 1.5; }
+
+  /* ── Nav actions ──────────────────────────────────────────────────────── */
+  .step-nav { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border2); }
+
+  /* ── Toast ────────────────────────────────────────────────────────────── */
+  .toast {
+    position: fixed; bottom: 20px; right: 20px;
+    background: var(--ink); color: #fff;
+    padding: 10px 16px; border-radius: 8px; font-size: 13px;
+    z-index: 9999; opacity: 0; transition: opacity 0.2s;
+    box-shadow: var(--shadow-md);
+  }
+
+  /* ── KB / History cards ───────────────────────────────────────────────── */
+  .kb-card { background: #fff; border: 1px solid var(--border2); border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+  .kb-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .kb-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; flex: 1; color: var(--ink); }
+  .kb-meta { font-size: 11px; color: var(--ink4); }
+  .kb-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  .kb-stat { background: var(--surface2); border-radius: 8px; padding: 8px 10px; }
+  .kb-stat-label { font-size: 10px; color: var(--ink4); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kb-stat-val { font-size: 14px; font-weight: 600; color: var(--ink); font-family: 'DM Mono', monospace; }
+  .kb-lesson { font-size: 12px; color: var(--ink3); line-height: 1.5; padding-top: 10px; border-top: 1px solid var(--border2); }
+
+  /* ── Scrollbar ────────────────────────────────────────────────────────── */
+  .content::-webkit-scrollbar { width: 5px; }
+  .content::-webkit-scrollbar-track { background: transparent; }
+  .content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── Responsive ───────────────────────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .sidebar { width: 200px; min-width: 200px; }
+    .content { padding: 20px; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .kb-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .sidebar { display: none; }
+    .content { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-name">SKU Research</div>
+      <div class="brand-sub">Pipeline Tracker v1.0</div>
+    </div>
+    <div class="sidebar-session">
+      <div class="session-label">Session hiện tại</div>
+      <div class="session-name" id="sidebar-session-name">Untitled</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">Pipeline</div>
+      <div class="nav-item active" data-step="0"><span class="nav-num">1</span>Spy SKU<span class="nav-dot"></span></div>
+      <div class="nav-item" data-step="1"><span class="nav-num">2</span>Selling Point<span class="nav-dot"></span></div>
+      <div class="nav-item" data-step="2"><span class="nav-num">3</span>Hướng R&D<span class="nav-dot"></span></div>
+      <div class="nav-item" data-step="3"><span class="nav-num">4</span>Scan SKU<span class="nav-dot"></span></div>
+      <div class="nav-item" data-step="4"><span class="nav-num">5</span>Scoring<span class="nav-dot"></span></div>
+      <div class="nav-item" data-step="5"><span class="nav-num">6</span>Pick SKU ★<span class="nav-dot"></span></div>
+      <div class="nav-item" data-step="6"><span class="nav-num">7</span>Deep Dive<span class="nav-dot"></span></div>
+      <div class="nav-item" data-step="7"><span class="nav-num">8</span>Test & Scale<span class="nav-dot"></span></div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">Workspace</div>
+      <div class="nav-item" data-step="8"><span class="nav-num" style="font-size:9px;letter-spacing:-0.02em">KB</span>Knowledge Base<span class="nav-dot"></span></div>
+      <div class="nav-item" data-step="9"><span class="nav-num" style="font-size:9px">Hi</span>History<span class="nav-dot"></span></div>
+    </div>
+    <div class="sidebar-bottom">
+      <button class="btn-new-session" onclick="newSession()">+ New Session</button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Bước 1 — Spy SKU</div>
+      <span class="topbar-tag" id="topbar-tag">AI ✦✦✦✦</span>
+      <div class="topbar-actions">
+        <span style="font-size:12px;color:var(--ink4)" id="topbar-session">Session: Untitled</span>
+        <button class="btn sm ghost" onclick="saveState()">Lưu</button>
+        <button class="btn sm" onclick="exportJSON()">Export JSON</button>
+        <button class="btn sm ghost" onclick="importJSON()">Import</button>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════════
+const STORAGE_KEY = 'sku_pipeline_v2';
+const STEPS_META = [
+  {title:'Bước 1 — Spy SKU', tag:'AI ✦✦✦✦', tagClass:''},
+  {title:'Bước 2 — Selling Point', tag:'AI ✦✦✦', tagClass:''},
+  {title:'Bước 3 — Hướng Research', tag:'AI ✦✦✦✦✦', tagClass:''},
+  {title:'Bước 4 — Scan SKU', tag:'AI ✦✦✦✦', tagClass:''},
+  {title:'Bước 5 — Scoring', tag:'AI ✦✦✦', tagClass:''},
+  {title:'Bước 6 — Pick SKU ★', tag:'Human Gate', tagClass:'human'},
+  {title:'Bước 7 — Deep Dive', tag:'AI ✦✦✦', tagClass:''},
+  {title:'Bước 8 — Test & Scale', tag:'AI ✦✦', tagClass:''},
+  {title:'Knowledge Base', tag:'Library', tagClass:''},
+  {title:'History', tag:'Archive', tagClass:''},
+];
+
+function freshSteps() {
+  return {
+    spy:     { link:'', notes:'', buyer:'', channel:'', keywords:'', flags:'', ai_out:'', files:[], links:[], chk:[false,false,false,false,false,false] },
+    sp:      { sp1:'', quotes1:'', sp2:'', notes2:'', extras:'', tiktok_angle:'', ai_out:'', files:[], links:[], chk:[false,false,false,false,false,false] },
+    huong:   { direction:'', dirs:[''], selected:[], notes:'', ai_out:'', files:[], links:[] },
+    scan:    { skus:[], ai_out:'', files:[], links:[] },
+    score:   { skus:[], ai_out:'', files:[] },
+    pick:    { sku:'', branch:'', reason:'', devil:'', chk:[false,false,false,false,false,false], verdict:'' },
+    deep:    { gap:'', hooks:['','',''], listing:'', supplier_q:'', margin:'', files:[], links:[] },
+    test:    { kpi:{roas:'',cvr:'',ret:'',rev:''}, notes:'', sop:'', scale:'', postmortem:'', files:[], links:[] },
+  };
+}
+
+let S = {
+  step: 0,
+  session: 'Untitled',
+  steps: freshSteps(),
+  history: [],
+  kb: [],
+};
+
+// ══════════════════════════════════════════════════════════════════
+// PERSISTENCE
+// ══════════════════════════════════════════════════════════════════
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); toast('Đã lưu'); } catch(e) { toast('Lỗi lưu — localStorage có thể đầy'); }
+}
+function loadState() {
+  try {
+    const d = localStorage.getItem(STORAGE_KEY);
+    if (d) { const p = JSON.parse(d); Object.assign(S, p); }
+  } catch(e) {}
+}
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(S, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'sku_research_' + Date.now() + '.json'; a.click();
+}
+function importJSON() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json';
+  inp.onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      try {
+        const d = JSON.parse(ev.target.result);
+        Object.assign(S, d); saveState(); navigate(0); toast('Import thành công');
+      } catch(err) { toast('File JSON không hợp lệ'); }
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════════════════
+function toast(msg, dur=2000) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.opacity = '1';
+  setTimeout(() => el.style.opacity = '0', dur);
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => toast('Đã copy!'));
+}
+
+function progressBar(current) {
+  const labels = ['Spy','SP','Hướng','Scan','Score','Pick','Deep','Test'];
+  return `<div class="progress-track">${labels.map((l,i) => {
+    const cls = i < current ? 'done' : i === current ? 'active' : '';
+    return `<div class="ps ${cls}"><div class="ps-circle">${i < current ? '✓' : i+1}</div><div class="ps-label">${l}</div></div>`;
+  }).join('')}</div>`;
+}
+
+function renderFileList(stateKey, fileKey) {
+  const arr = (S.steps[stateKey][fileKey] || []);
+  if (!arr.length) return '';
+  return `<div class="chip-list">${arr.map((f,i) =>
+    `<div class="chip">${f.name} <button onclick="removeFile('${stateKey}','${fileKey}',${i})">×</button></div>`
+  ).join('')}</div>`;
+}
+
+function renderLinkList(stateKey) {
+  const arr = (S.steps[stateKey].links || []);
+  if (!arr.length) return '';
+  return arr.map((lk,i) =>
+    `<div class="link-item"><a href="${lk.url}" target="_blank">${lk.url}</a><span class="link-date">${lk.date}</span><button class="btn sm ghost" style="padding:2px 6px" onclick="removeLink('${stateKey}',${i})">×</button></div>`
+  ).join('');
+}
+
+function addFile(stateKey, fileKey) {
+  const inp = document.createElement('input'); inp.type='file'; inp.accept='image/*,.pdf,.xlsx,.csv,.txt';
+  inp.onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    S.steps[stateKey][fileKey].push({name:f.name, size:(f.size/1024).toFixed(0)+'KB', date:new Date().toLocaleDateString('vi')});
+    saveState(); renderStep(S.step);
+  };
+  inp.click();
+}
+
+function removeFile(stateKey, fileKey, idx) { S.steps[stateKey][fileKey].splice(idx,1); saveState(); renderStep(S.step); }
+function removeLink(stateKey, idx) { S.steps[stateKey].links.splice(idx,1); saveState(); renderStep(S.step); }
+
+function addLink(stateKey, inputId) {
+  const val = document.getElementById(inputId).value.trim(); if (!val) return;
+  const url = val.startsWith('http') ? val : 'https://' + val;
+  S.steps[stateKey].links.push({url, date: new Date().toLocaleDateString('vi')});
+  document.getElementById(inputId).value = '';
+  saveState(); renderStep(S.step);
+}
+
+function buildAttachSection(stateKey, fileKey, placeholder) {
+  return `
+    <div class="attach-zone" onclick="addFile('${stateKey}','${fileKey}')">
+      <div class="attach-icon">⊕</div>
+      <p>${placeholder}</p>
+    </div>
+    ${renderFileList(stateKey, fileKey)}
+    <div class="link-input-row">
+      <input type="url" id="${stateKey}-link-inp" placeholder="Paste link (Kalodata, TikTok, Amazon...)">
+      <button class="btn sm" onclick="addLink('${stateKey}','${stateKey}-link-inp')">+ Link</button>
+    </div>
+    ${renderLinkList(stateKey)}`;
+}
+
+function buildPromptBox(label, text, id) {
+  const highlighted = text.replace(/\[([^\]]+)\]/g, '<span class="bracket">[$1]</span>');
+  return `<div class="prompt-block">
+    <div class="prompt-header">
+      <span class="prompt-label">${label}</span>
+      <button class="btn-copy" onclick="copyText(document.getElementById('${id}').innerText)">Copy prompt</button>
+    </div>
+    <div class="prompt-text" id="${id}">${highlighted}</div>
+  </div>`;
+}
+
+function buildChecklist(stateKey, labels) {
+  const chk = S.steps[stateKey].chk || [];
+  const done = chk.filter(Boolean).length;
+  return `
+    <div class="checklist">
+      ${labels.map((l,i) => `
+        <label class="chk ${chk[i]?'done':''}">
+          <input type="checkbox" ${chk[i]?'checked':''} onchange="S.steps.${stateKey}.chk[${i}]=this.checked;this.closest('.chk').classList.toggle('done',this.checked);updateChkProgress('${stateKey}')">
+          <span>${l}</span>
+        </label>`).join('')}
+    </div>
+    <div class="chk-progress" id="chk-prog-${stateKey}">
+      <span style="font-size:12px;color:${done===labels.length?'var(--green)':'var(--ink4)'}">
+        ${done}/${labels.length} hoàn thành
+      </span>
+      <div class="chk-bar"><div class="chk-bar-fill" style="width:${Math.round(done/labels.length*100)}%"></div></div>
+    </div>`;
+}
+
+function updateChkProgress(stateKey) {
+  const el = document.getElementById('chk-prog-'+stateKey);
+  if (!el) return;
+  const chk = S.steps[stateKey].chk || [];
+  const labels_count = chk.length;
+  const done = chk.filter(Boolean).length;
+  el.querySelector('span').textContent = done + '/' + labels_count + ' hoàn thành';
+  el.querySelector('span').style.color = done===labels_count?'var(--green)':'var(--ink4)';
+  el.querySelector('.chk-bar-fill').style.width = Math.round(done/labels_count*100)+'%';
+}
+
+// ══════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════════════
+function navigate(step) {
+  S.step = step;
+  document.querySelectorAll('.nav-item').forEach((el,i) => el.classList.toggle('active', i===step));
+  const meta = STEPS_META[step];
+  document.getElementById('topbar-title').textContent = meta.title;
+  const tag = document.getElementById('topbar-tag');
+  tag.textContent = meta.tag;
+  tag.className = 'topbar-tag ' + meta.tagClass;
+  document.getElementById('topbar-session').textContent = 'Session: ' + S.session;
+  document.getElementById('sidebar-session-name').textContent = S.session;
+  renderStep(step);
+  updateNavDots();
+}
+
+function updateNavDots() {
+  const t = S.steps;
+  const done = [
+    !!t.spy.link || !!t.spy.notes,
+    !!t.sp.sp1,
+    t.huong.selected.length > 0,
+    t.scan.skus.length > 0,
+    (t.score.skus||[]).length > 0,
+    !!t.pick.sku,
+    !!t.deep.gap,
+    !!t.test.notes,
+  ];
+  document.querySelectorAll('.nav-item').forEach((el,i) => {
+    if (i >= 8) return;
+    const dot = el.querySelector('.nav-dot');
+    if (i === S.step) { el.classList.remove('done'); return; }
+    if (done[i]) el.classList.add('done'); else el.classList.remove('done');
+    dot.style.background = done[i] ? 'var(--teal)' : (i===S.step ? 'var(--amber)' : 'rgba(255,255,255,0.12)');
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════
+// SESSION MANAGEMENT
+// ══════════════════════════════════════════════════════════════════
+function newSession() {
+  const name = prompt('Tên session mới:', 'Session ' + new Date().toLocaleDateString('vi'));
+  if (!name) return;
+  if (S.steps.spy.link || S.steps.sp.sp1) {
+    S.history.unshift({name:S.session, date:new Date().toISOString(), steps:JSON.parse(JSON.stringify(S.steps))});
+    if (S.history.length > 30) S.history.pop();
+  }
+  S.session = name;
+  S.steps = freshSteps();
+  S.step = 0;
+  saveState(); navigate(0); toast('Session mới: ' + name);
+}
+
+// ══════════════════════════════════════════════════════════════════
+// RENDER STEPS
+// ══════════════════════════════════════════════════════════════════
+function renderStep(step) {
+  const c = document.getElementById('content');
+  const renders = [rSpy, rSP, rHuong, rScan, rScore, rPick, rDeep, rTest, rKB, rHistory];
+  c.innerHTML = '';
+  renders[step]();
+}
+
+// ── Step 1: Spy ────────────────────────────────────────────────────────────
+function rSpy() {
+  const s = S.steps.spy;
+  const prompt_text = `Tôi đang spy SKU sau để tìm trigger cho hướng research:
+
+[PASTE LINK HOẶC MÔ TẢ: tên SP, giá bán, platform, link video nếu có]
+
+Hãy phân tích:
+1. SKU này đang win vì điều gì? (dấu hiệu win cụ thể)
+2. Tệp buyer thực sự là ai? (demographics, pain, context mua hàng)
+3. Kênh nào đang win chính — TikTok VTB, STB, hay Amazon?
+4. 3–5 keyword để verify trên Kalodata/Helium 10
+5. Cờ đỏ nào cần lưu ý (QC, seasonal, bão hòa, IP...)?
+
+Format ngắn, bullet, verdict thẳng.`;
+  const chkLabels = [
+    'SKU đang win HIỆN TẠI hay đã từng win? (trending hay evergreen?)',
+    'Có thể source từ CN không? Supplier làm được với MOQ hợp lý?',
+    'Nằm trong direction/sub-direction team đã phê duyệt chưa?',
+    'Có yếu tố IP / FDA / compliance nào cần xem xét không?',
+    'Win TikTok hay Amazon? Có review base để vào không?',
+    'Category có seasonal risk không? Bao nhiêu tháng/năm bán được?',
+  ];
+  document.getElementById('content').innerHTML = `
+    ${progressBar(0)}
+    <div class="step-head">
+      <div class="step-title-row"><div class="step-title">Spy SKU / Trigger</div><span class="badge badge-teal">AI ✦✦✦✦</span></div>
+      <div class="step-desc">Tìm 1 SKU đang win làm trigger. AI phân tích sau khi human tìm được trên Kalodata/TikTok/Amazon.</div>
+    </div>
+    <div class="banner tip"><span class="banner-icon">✦</span><span>AI không tìm SKU thay bạn — hãy tìm trên Kalodata/TikTok/Amazon trước, paste link/mô tả vào đây để AI phân tích.</span></div>
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Thông tin trigger</div></div>
+          <div class="field"><label>Link sản phẩm</label><input type="url" placeholder="https://amazon.com/... hoặc TikTok Shop link" value="${s.link||''}" oninput="S.steps.spy.link=this.value"></div>
+          <div class="field"><label>Mô tả SKU (tên, giá, platform, link video)</label><textarea placeholder="Tên SP, giá bán $XX, đang win trên TikTok / Amazon..." oninput="S.steps.spy.notes=this.value">${s.notes||''}</textarea></div>
+          <div class="field-row">
+            <div><label>Tệp buyer thực sự</label><input placeholder="renters 25-38 tuổi, US..." value="${s.buyer||''}" oninput="S.steps.spy.buyer=this.value"></div>
+            <div><label>Kênh đang win</label><select oninput="S.steps.spy.channel=this.value"><option value="">Chọn...</option><option ${s.channel==='vtb'?'selected':''} value="vtb">TikTok VTB</option><option ${s.channel==='stb'?'selected':''} value="stb">TikTok STB</option><option ${s.channel==='amazon'?'selected':''} value="amazon">Amazon</option><option ${s.channel==='both'?'selected':''} value="both">Cả hai</option></select></div>
+          </div>
+          <div class="field"><label>Keyword verify (AI gợi ý)</label><input placeholder="under sink organizer, no drill shelf..." value="${s.keywords||''}" oninput="S.steps.spy.keywords=this.value"></div>
+          <div class="field"><label>Cờ đỏ cần lưu ý</label><input placeholder="seasonal, IP risk, FDA needed..." value="${s.flags||''}" oninput="S.steps.spy.flags=this.value"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Human checklist — Phản biện</div></div>
+          ${buildChecklist('spy', chkLabels)}
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">AI Prompt</div></div>
+          ${buildPromptBox('Copy & dùng ngay', prompt_text, 'spy-prompt')}
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">AI Output — Ghi lại kết quả</div></div>
+          <textarea placeholder="Paste kết quả từ AI vào đây để lưu lại..." style="min-height:100px" oninput="S.steps.spy.ai_out=this.value">${s.ai_out||''}</textarea>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Files & Links</div></div>
+          ${buildAttachSection('spy','files','Upload screenshot, product images...')}
+        </div>
+      </div>
+    </div>
+    <div class="step-nav">
+      <button class="btn primary" onclick="saveState();navigate(1)">Tiếp theo: Selling Point →</button>
+    </div>`;
+}
+
+// ── Step 2: SP ──────────────────────────────────────────────────────────────
+function rSP() {
+  const s = S.steps.sp;
+  const prompt_text = `Dưới đây là reviews/comments của SKU [TÊN SẢN PHẨM]:
+
+---
+[PASTE 10–20 REVIEWS 1★ VÀ 3★ TỪ AMAZON HOẶC COMMENTS TIKTOK]
+---
+
+Phân tích 3 tầng:
+
+TẦNG 1 — SELLING POINT THỰC SỰ
+Điều gì khiến khách QUYẾT ĐỊNH bỏ tiền? (1–2 điểm)
+- Trích dẫn ≥3 reviews confirm từng SP
+- Phân biệt: lý do MUA vs lý do HÀI LÒNG
+
+TẦNG 2 — ƯU ĐIỂM PHỤ
+Những điều khách thích nhưng không phải lý do mua.
+
+TẦNG 3 — PAIN CHƯA FULFILL
+Gap từ 1★ và 3★ để differentiate.
+
+Cuối: SP nào TikTok-native nhất (hook 3 giây bằng visual)?`;
+  const chkLabels = [
+    'AI ra SP — mình tự thấy điều này khi xem video viral không?',
+    'Comment TikTok xác nhận SP này không?',
+    'Bỏ SP này đi — khách có còn lý do mua không?',
+    'Test TikTok-native: hook 3 giây đầu bằng visual được không?',
+    'Supplier đảm bảo SP này qua QC được không?',
+    'SP này bị copy dễ không? Defend được bao lâu?',
+  ];
+  document.getElementById('content').innerHTML = `
+    ${progressBar(1)}
+    <div class="step-head">
+      <div class="step-title-row"><div class="step-title">Xác định Selling Point</div><span class="badge badge-teal">AI ✦✦✦</span></div>
+      <div class="step-desc">Phân biệt "lý do xuống tiền" (selling point) với "ưu điểm". Cần ≥10 reviews organic. Ưu tiên 1★ và 3★.</div>
+    </div>
+    <div class="banner warn"><span class="banner-icon">⚠</span><span>Cần tối thiểu 10 reviews organic thật. Verify lại bằng cách xem 5 video viral: comment nhiều nhất là gì?</span></div>
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Selling Point #1 (chính)</div></div>
+          <div class="field"><label>Mô tả selling point</label><input placeholder="vd: Lắp không cần khoan, renter-friendly" value="${s.sp1||''}" oninput="S.steps.sp.sp1=this.value"></div>
+          <div class="field"><label>Reviews xác nhận (trích dẫn)</label><textarea placeholder="Paste 3+ review quotes confirm SP này..." oninput="S.steps.sp.quotes1=this.value">${s.quotes1||''}</textarea></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Selling Point #2 & Ưu điểm phụ</div></div>
+          <div class="field"><label>SP #2 (nếu có)</label><input placeholder="SP thứ 2 ít quan trọng hơn" value="${s.sp2||''}" oninput="S.steps.sp.sp2=this.value"></div>
+          <div class="field"><label>Ưu điểm phụ (tăng perceived value)</label><textarea placeholder="Điều khách thích nhưng không phải lý do mua..." style="min-height:60px" oninput="S.steps.sp.extras=this.value">${s.extras||''}</textarea></div>
+          <div class="field"><label>TikTok-native angle tốt nhất</label><input placeholder="vd: Before/after under-sink, no drilling visual" value="${s.tiktok_angle||''}" oninput="S.steps.sp.tiktok_angle=this.value"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Human checklist</div></div>
+          ${buildChecklist('sp', chkLabels)}
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">AI Prompt</div></div>
+          ${buildPromptBox('Phân tích reviews', prompt_text, 'sp-prompt')}
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">AI Output</div></div>
+          <textarea placeholder="Paste kết quả phân tích AI..." style="min-height:100px" oninput="S.steps.sp.ai_out=this.value">${s.ai_out||''}</textarea>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Files & Links</div></div>
+          ${buildAttachSection('sp','files','Screenshot reviews, TikTok comments...')}
+        </div>
+      </div>
+    </div>
+    <div class="step-nav">
+      <button class="btn ghost" onclick="navigate(0)">← Quay lại</button>
+      <button class="btn primary" onclick="saveState();navigate(2)">Tiếp theo: Hướng R&D →</button>
+    </div>`;
+}
+
+// ── Step 3: Hướng ──────────────────────────────────────────────────────────
+function rHuong() {
+  const s = S.steps.huong;
+  const sp1 = S.steps.sp.sp1 || '[Selling point chưa điền]';
+  const pt = `Context:
+- Direction đã approve: [VD: home organization]
+- Sub-direction: [VD: bathroom storage]
+- Selling point cốt lõi: ${sp1}
+- Tệp buyer US: [VD: renters 25–40 tuổi, apartment nhỏ]
+- Loại trừ: [FDA / fragile / giá trên $60]
+
+Tạo 8 hướng research khác nhau.
+Mỗi hướng: tên + mô tả 1 câu + 2-3 sub-direction + 1 VTB angle + TikTok-native rating.
+Ưu tiên hướng đối thủ TikTok US chưa khai thác hết.`;
+
+  document.getElementById('content').innerHTML = `
+    ${progressBar(2)}
+    <div class="step-head">
+      <div class="step-title-row"><div class="step-title">Hướng Research</div><span class="badge badge-teal">AI ✦✦✦✦✦ — Leverage cao nhất</span></div>
+      <div class="step-desc">Từ selling point đã confirm → phát triển 5–10 hướng. Chạy prompt 2–3 lần, team vote chọn 2–3 hướng.</div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Selling point anchor</div></div>
+          <div style="padding:10px;background:var(--teal-l);border-radius:8px;font-size:13px;font-weight:600;color:var(--teal-d);margin-bottom:12px">${sp1}</div>
+          <div class="field"><label>Direction đã approve</label><input placeholder="home organization / pet accessories..." value="${s.direction||''}" oninput="S.steps.huong.direction=this.value"></div>
+          <div class="field">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+              <label style="margin:0">Hướng đã generate</label>
+              <button class="btn sm ghost" onclick="S.steps.huong.dirs.push('');renderStep(2)">+ Thêm</button>
+            </div>
+            <div id="dirs-list">
+              ${(s.dirs||['']).map((d,i) => `
+                <div style="display:flex;gap:6px;margin-bottom:6px">
+                  <input placeholder="Hướng ${i+1}..." value="${d||''}" oninput="S.steps.huong.dirs[${i}]=this.value">
+                  <button class="btn sm ghost" style="flex-shrink:0" onclick="S.steps.huong.dirs.splice(${i},1);renderStep(2)">×</button>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Hướng đã chọn (team vote)</div></div>
+          ${(s.dirs||[]).filter(d=>d).map(d => `
+            <label style="display:flex;align-items:center;gap:8px;padding:7px 8px;cursor:pointer;border-radius:8px;margin-bottom:4px;background:${s.selected.includes(d)?'var(--teal-l)':'var(--surface2)'}">
+              <input type="checkbox" ${s.selected.includes(d)?'checked':''} style="width:14px;height:14px;accent-color:var(--teal)" onchange="huongToggle('${d.replace(/'/g,"\\'").replace(/"/g,'\\"')}',this.checked)">
+              <span style="font-size:13px">${d}</span>
+            </label>`).join('') || '<div style="color:var(--ink4);font-size:12px">Chưa có hướng — thêm từ AI output bên phải</div>'}
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">AI Prompt</div></div>
+          ${buildPromptBox('8 hướng research', pt, 'huong-prompt')}
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">AI Output — Paste & điền vào list</div></div>
+          <textarea placeholder="Paste output AI, sau đó điền hướng vào bên trái..." style="min-height:110px" oninput="S.steps.huong.ai_out=this.value">${s.ai_out||''}</textarea>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Files & Links</div></div>
+          ${buildAttachSection('huong','files','Mind map, brainstorm notes...')}
+        </div>
+      </div>
+    </div>
+    <div class="step-nav">
+      <button class="btn ghost" onclick="navigate(1)">← Quay lại</button>
+      <button class="btn primary" onclick="saveState();navigate(3)">Tiếp theo: Scan SKU →</button>
+    </div>`;
+}
+
+function huongToggle(d, checked) {
+  if (checked) { if (!S.steps.huong.selected.includes(d)) S.steps.huong.selected.push(d); }
+  else S.steps.huong.selected = S.steps.huong.selected.filter(x => x !== d);
+  saveState();
+}
+
+// ── Step 4: Scan ───────────────────────────────────────────────────────────
+function rScan() {
+  const s = S.steps.scan;
+  const selectedDirs = S.steps.huong.selected;
+  const sp1 = S.steps.sp.sp1 || '[SP từ B2]';
+  const pt = `Hướng: ${selectedDirs[0]||'[chọn hướng ở B3]'}
+SP anchor: ${sp1}
+Giá: [$XX–$YY] · Kênh: [VTB/STB/cả hai] · Loại trừ: [điền]
+
+List 15 SKU ứng viên:
+- Tên cụ thể + giá + kênh VTB/STB
+- Bán được vì: 1 câu
+- Rủi ro chính: 1 câu
+- TikTok-native: cao/trung/thấp
+- Verdict: PROCEED/TEST FIRST/SKIP
+- Keyword verify: 1–2 từ (Kalodata/H10)
+
+Mix 60% đang bán + 40% white space. Đánh "WHITE SPACE —" cho SP mới.`;
+
+  document.getElementById('content').innerHTML = `
+    ${progressBar(3)}
+    <div class="step-head">
+      <div class="step-title-row"><div class="step-title">Scan SKU theo Hướng</div><span class="badge badge-teal">AI ✦✦✦✦</span></div>
+      <div class="step-desc">AI brainstorm SKU ứng viên. Bắt buộc verify sau: Kalodata (GMV ≥$500/ngày) · Helium 10 (SV ≥3,000) · Accio (COGS ≤40%).</div>
+    </div>
+    <div class="banner danger"><span class="banner-icon">⚠</span><span>Không đặt hàng sau khi có list từ AI. Verify demand thật trước khi tiếp tục sang Bước 5.</span></div>
+    ${selectedDirs.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">${selectedDirs.map(d=>`<span class="badge badge-draft">${d}</span>`).join('')}</div>` : ''}
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">SKU List <span style="color:var(--teal)">(${s.skus.length})</span></div>
+            <button class="btn sm" onclick="addScanSKU()">+ Thêm SKU</button>
+          </div>
+          <div id="scan-sku-list">
+            ${s.skus.length===0?'<div class="empty"><div class="empty-icon">○</div><div class="empty-title">Chưa có SKU</div><div class="empty-sub">Paste output AI → thêm từng SKU vào list</div></div>':''}
+            ${s.skus.map((sk,i) => `
+              <div class="sku-row">
+                <div style="flex:1">
+                  <div class="sku-name">${sk.name||'SKU '+(i+1)}</div>
+                  <div class="sku-meta">${sk.price||''} ${sk.channel?'· '+sk.channel:''}</div>
+                </div>
+                <span class="badge ${sk.verdict==='PROCEED'?'badge-proceed':sk.verdict==='SKIP'?'badge-skip':'badge-test'}">${sk.verdict||'–'}</span>
+                <button class="btn sm ghost" onclick="editScanSKU(${i})">Sửa</button>
+                <button class="btn sm ghost" onclick="S.steps.scan.skus.splice(${i},1);saveState();renderStep(3)">×</button>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div id="scan-edit-form"></div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">AI Prompt</div></div>
+          ${buildPromptBox('Scan 15 SKU', pt, 'scan-prompt')}
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">AI Output gốc</div></div>
+          <textarea placeholder="Paste AI output, sau đó thêm SKU vào list bên trái..." style="min-height:90px" oninput="S.steps.scan.ai_out=this.value">${s.ai_out||''}</textarea>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Files & Links</div></div>
+          ${buildAttachSection('scan','files','Screenshot Kalodata, Helium 10...')}
+        </div>
+      </div>
+    </div>
+    <div class="step-nav">
+      <button class="btn ghost" onclick="navigate(2)">← Quay lại</button>
+      <button class="btn primary" onclick="saveState();navigate(4)">Tiếp theo: Scoring →</button>
+    </div>`;
+}
+
+function addScanSKU() {
+  S.steps.scan.skus.push({name:'',price:'',channel:'VTB',verdict:'TEST FIRST',notes:'',keyword:''});
+  saveState(); renderStep(3); editScanSKU(S.steps.scan.skus.length-1);
+}
+
+function editScanSKU(i) {
+  const sk = S.steps.scan.skus[i];
+  document.getElementById('scan-edit-form').innerHTML = `
+    <div class="card" style="border-color:var(--teal)">
+      <div class="card-head"><div class="card-title">Sửa SKU ${i+1}</div><button class="btn sm ghost" onclick="document.getElementById('scan-edit-form').innerHTML=''">Đóng</button></div>
+      <div class="field"><label>Tên SKU</label><input value="${sk.name||''}" oninput="S.steps.scan.skus[${i}].name=this.value"></div>
+      <div class="field-row">
+        <div><label>Giá est.</label><input placeholder="$XX–$YY" value="${sk.price||''}" oninput="S.steps.scan.skus[${i}].price=this.value"></div>
+        <div><label>Kênh</label><select oninput="S.steps.scan.skus[${i}].channel=this.value"><option ${sk.channel==='VTB'?'selected':''}>VTB</option><option ${sk.channel==='STB'?'selected':''}>STB</option><option ${sk.channel==='Cả hai'?'selected':''}>Cả hai</option></select></div>
+      </div>
+      <div class="field"><label>Keyword verify</label><input placeholder="search term cho Kalodata/H10" value="${sk.keyword||''}" oninput="S.steps.scan.skus[${i}].keyword=this.value"></div>
+      <div class="field"><label>Ghi chú (bán được vì / rủi ro)</label><textarea style="min-height:56px" oninput="S.steps.scan.skus[${i}].notes=this.value">${sk.notes||''}</textarea></div>
+      <div class="verdict-grid">
+        <div class="verdict-card ${sk.verdict==='PROCEED'?'v-proceed':''}" onclick="S.steps.scan.skus[${i}].verdict='PROCEED';saveState();renderStep(3)"><div class="vt" style="color:var(--green)">PROCEED</div></div>
+        <div class="verdict-card ${sk.verdict==='TEST FIRST'?'v-test':''}" onclick="S.steps.scan.skus[${i}].verdict='TEST FIRST';saveState();renderStep(3)"><div class="vt" style="color:var(--amber)">TEST FIRST</div></div>
+        <div class="verdict-card ${sk.verdict==='SKIP'?'v-skip':''}" onclick="S.steps.scan.skus[${i}].verdict='SKIP';saveState();renderStep(3)"><div class="vt" style="color:var(--red)">SKIP</div></div>
+      </div>
+      <button class="btn primary sm" onclick="saveState();renderStep(3)">Lưu</button>
+    </div>`;
+}
+
+// ── Step 5: Score ──────────────────────────────────────────────────────────
+function rScore() {
+  const s = S.steps.score;
+  if (s.skus.length === 0 && S.steps.scan.skus.filter(sk=>sk.verdict!=='SKIP').length > 0) {
+    s.skus = S.steps.scan.skus.filter(sk=>sk.verdict!=='SKIP').map(sk=>({name:sk.name,price:sk.price,t1:0,t2:0,t3:0,notes:''}));
+  }
+  const pt = `Score SKU list theo rubric 3 trụ cột (thang 1–5):
+T1 Commercial: 5=need rõ/white space/evergreen, 3=cạnh tranh vừa, 1=bão hòa
+T2 TikTok-native: 5=hook tự nhiên/no-face dễ, 3=cần creative, 1=khó làm content
+T3 Operations: 5=margin>40%/QC đơn giản, 3=margin 25-40%, 1=fragile/compliance
+
+[PASTE DATA: GMV/ngày, SV, BSR, COGS từ Kalodata + H10 + Accio]
+
+SKU list: ${s.skus.map(sk=>sk.name).join(', ')||'[điền tên SKU]'}
+
+Output: bảng T1/T2/T3/Tổng/Rank + 1 câu lý do pick/skip mỗi SKU.`;
+
+  document.getElementById('content').innerHTML = `
+    ${progressBar(4)}
+    <div class="step-head">
+      <div class="step-title-row"><div class="step-title">Scoring 3 trụ cột</div><span class="badge badge-teal">AI ✦✦✦</span></div>
+      <div class="step-desc">Ngưỡng tối thiểu: tổng ≥10/15. Trụ 3=1 → loại thẳng. Cần input data thật từ Kalodata + H10 + Accio.</div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-head"><div class="card-title">Rubric nhanh</div></div>
+      <div class="grid-3" style="margin:0">
+        <div><div style="font-weight:600;font-size:12px;color:var(--teal);margin-bottom:4px">T1 — Commercial</div><div style="font-size:12px;color:var(--ink3);line-height:1.6">5=Need rõ, white space, evergreen<br>3=Cạnh tranh vừa, còn room<br>1=Bão hòa, need yếu</div></div>
+        <div><div style="font-weight:600;font-size:12px;color:var(--blue);margin-bottom:4px">T2 — TikTok-native</div><div style="font-size:12px;color:var(--ink3);line-height:1.6">5=Hook tự nhiên, no-face dễ<br>3=Cần creative effort<br>1=Khó làm content</div></div>
+        <div><div style="font-weight:600;font-size:12px;color:var(--amber);margin-bottom:4px">T3 — Operations</div><div style="font-size:12px;color:var(--ink3);line-height:1.6">5=Margin >40%, QC đơn giản<br>3=Margin 25–40%, QC cần chú ý<br>1=Fragile/compliance/margin mỏng</div></div>
+      </div>
+    </div>
+    ${s.skus.length===0?`<div class="empty"><div class="empty-icon">○</div><div class="empty-title">Chưa có SKU để score</div><div class="empty-sub">Quay lại Bước 4 để thêm SKU ứng viên</div></div>`:''}
+    ${s.skus.map((sk,i)=>{
+      const total = (sk.t1||0)+(sk.t2||0)+(sk.t3||0);
+      const vBadge = sk.t3===1?'badge-skip':total>=12?'badge-proceed':total>=9?'badge-test':'badge-skip';
+      const vLabel = sk.t3===1?'Loại (T3=1)':total>=12?'Proceed':total>=9?'Review':'Skip';
+      return `<div class="card">
+        <div class="card-head">
+          <div class="card-title">${sk.name||'SKU '+(i+1)} <span style="color:var(--ink4);font-weight:400;font-size:11px">${sk.price||''}</span></div>
+          <span class="badge ${vBadge}">${vLabel} ${total}/15</span>
+        </div>
+        <div class="score-container">
+          ${[['T1 — Commercial','t1','var(--teal)'],['T2 — TikTok-native','t2','var(--blue)'],['T3 — Operations','t3','var(--amber)']].map(([lbl,key,color])=>`
+            <div class="score-row">
+              <span class="score-row-label">${lbl}</span>
+              <input type="range" min="0" max="5" step="1" value="${sk[key]||0}" class="score-slider" style="--c:${color}" oninput="S.steps.score.skus[${i}].${key}=parseInt(this.value);document.getElementById('sn-${i}-${key}').textContent=this.value;updateScoreTotal(${i})" id="sr-${i}-${key}">
+              <span class="score-num" id="sn-${i}-${key}">${sk[key]||0}</span>
+            </div>`).join('')}
+        </div>
+        <div class="score-total-badge" id="st-${i}">Tổng: ${total}/15</div>
+        <div class="field" style="margin-top:10px;margin-bottom:0"><label>Ghi chú</label><input placeholder="Lý do score cao/thấp ở trụ nào..." value="${sk.notes||''}" oninput="S.steps.score.skus[${i}].notes=this.value"></div>
+      </div>`;
+    }).join('')}
+    <div class="card">
+      <div class="card-head"><div class="card-title">AI Prompt — Scoring có data</div></div>
+      ${buildPromptBox('Scoring với data thật', pt, 'score-prompt')}
+    </div>
+    <div class="step-nav">
+      <button class="btn ghost" onclick="navigate(3)">← Quay lại</button>
+      <button class="btn primary" onclick="saveState();navigate(5)">Tiếp theo: Pick SKU →</button>
+    </div>`;
+}
+
+function updateScoreTotal(i) {
+  const sk = S.steps.score.skus[i];
+  const total = (sk.t1||0)+(sk.t2||0)+(sk.t3||0);
+  const el = document.getElementById('st-'+i);
+  if (el) el.textContent = 'Tổng: '+total+'/15';
+  saveState();
+}
+
+// ── Step 6: Pick ───────────────────────────────────────────────────────────
+function rPick() {
+  const s = S.steps.pick;
+  const topSkus = (S.steps.score.skus||[]).filter(sk=>(sk.t1+sk.t2+sk.t3)>=9&&sk.t3>1).sort((a,b)=>(b.t1+b.t2+b.t3)-(a.t1+a.t2+a.t3));
+  const pt = `SKU: ${s.sku||'[chọn SKU]'}
+Lý do team chọn: ${s.reason||'[điền lý do]'}
+Nhánh: ${s.branch||'[chọn nhánh]'}
+Giá bán: [$XX] — COGS est: [$YY]
+
+Devil's advocate — phản biện 4 góc:
+1. DEMAND RISK: demand có thể không thật/không đủ lớn
+2. EXECUTION RISK: team có thể không execute được
+3. OPERATIONS RISK: margin thật có thể thấp hơn ước tính
+4. TIMING RISK: thời điểm có thể chưa đúng
+
+Cuối mỗi góc: 1 câu hỏi cần trả lời trước khi commit.
+Không kết luận nên chọn hay không.`;
+  const chkLabels = [
+    'Tự search TikTok US và xem thực tế — còn room hay hết?',
+    'Hình dung rõ ≥3 video đầu: hook, angle, CTA, format?',
+    'Supplier confirm: sample, lead time, MOQ, giá cụ thể?',
+    'Margin tính đủ: COGS + ship + FBT + platform + return 5–8%?',
+    'Team có bandwidth content 2 tuần tới (xác nhận thật)?',
+    'KPI test đã set: ngưỡng scale và ngưỡng dừng cụ thể?',
+  ];
+
+  document.getElementById('content').innerHTML = `
+    ${progressBar(5)}
+    <div class="step-head">
+      <div class="step-title-row"><div class="step-title">Pick SKU ★</div><span class="badge" style="background:var(--amber-l);color:var(--amber)">Human Gate</span></div>
+      <div class="step-desc">AI chỉ phản biện ở bước này. Quyết định cuối thuộc về human đã xem video thực, biết team, biết supplier.</div>
+    </div>
+    <div class="banner warn"><span class="banner-icon">★</span><span>Đây là bước AI KHÔNG được ra verdict. Dùng AI để tìm blind spot — không để AI thuyết phục bạn chọn.</span></div>
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Top SKU từ Scoring</div></div>
+          ${topSkus.length===0?'<div style="color:var(--ink4);font-size:12px">Chưa có SKU đạt ngưỡng. Quay lại Bước 5.</div>':''}
+          ${topSkus.map(sk=>{
+            const total=sk.t1+sk.t2+sk.t3;
+            return `<div class="sku-row ${s.sku===sk.name?'selected':''}" onclick="S.steps.pick.sku='${sk.name.replace(/'/g,"\\'").replace(/"/g,'\\"')}';saveState();renderStep(5)">
+              <div style="flex:1"><div class="sku-name">${sk.name}</div><div class="sku-meta">T1:${sk.t1} T2:${sk.t2} T3:${sk.t3} = ${total}/15</div></div>
+              <span class="badge ${total>=12?'badge-proceed':'badge-test'}">${total}/15</span>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Lý do chọn (của team)</div></div>
+          <div class="field"><textarea placeholder="Lý do team đang thuyết phục nhau..." style="min-height:70px" oninput="S.steps.pick.reason=this.value">${s.reason||''}</textarea></div>
+          <div class="field">
+            <label>Phân nhánh</label>
+            <select oninput="S.steps.pick.branch=this.value">
+              <option value="">Chọn nhánh...</option>
+              <option ${s.branch==='A'?'selected':''} value="A">A — Đối thủ chưa win TikTok</option>
+              <option ${s.branch==='B'?'selected':''} value="B">B — Đối thủ win nhẹ, còn room</option>
+              <option ${s.branch==='C'?'selected':''} value="C">C — Đối thủ win nhiều, cần fix problem</option>
+            </select>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Human checklist — 6 câu bắt buộc</div></div>
+          ${buildChecklist('pick', chkLabels)}
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">AI Devil's Advocate Prompt</div></div>
+          ${buildPromptBox("Tìm blind spot", pt, 'pick-prompt')}
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">AI Phản biện — Ghi lại</div></div>
+          <textarea placeholder="Paste phản biện từ AI, ghi phản hồi của team..." style="min-height:90px" oninput="S.steps.pick.devil=this.value">${s.devil||''}</textarea>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Verdict cuối (Human quyết định)</div></div>
+          <div class="verdict-grid">
+            <div class="verdict-card ${s.verdict==='PICK'?'v-proceed':''}" onclick="S.steps.pick.verdict='PICK';saveState();renderStep(5)"><div class="vt" style="color:var(--green)">PICK</div><div class="vd">Đi test</div></div>
+            <div class="verdict-card ${s.verdict==='HOLD'?'v-test':''}" onclick="S.steps.pick.verdict='HOLD';saveState();renderStep(5)"><div class="vt" style="color:var(--amber)">HOLD</div><div class="vd">Chờ thêm</div></div>
+            <div class="verdict-card ${s.verdict==='PASS'?'v-skip':''}" onclick="S.steps.pick.verdict='PASS';saveState();renderStep(5)"><div class="vt" style="color:var(--red)">PASS</div><div class="vd">Không làm</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="step-nav">
+      <button class="btn ghost" onclick="navigate(4)">← Quay lại</button>
+      <button class="btn primary" onclick="saveState();navigate(6)" ${s.verdict!=='PICK'?'disabled':''}>Tiếp theo: Deep Dive →</button>
+    </div>`;
+}
+
+// ── Step 7: Deep Dive ──────────────────────────────────────────────────────
+function rDeep() {
+  const s = S.steps.deep;
+  const sku = S.steps.pick.sku || '[SKU chưa chọn]';
+  const sp = S.steps.sp.sp1 || '[SP chưa điền]';
+  document.getElementById('content').innerHTML = `
+    ${progressBar(6)}
+    <div class="step-head">
+      <div class="step-title-row"><div class="step-title">Deep Dive</div><span class="badge badge-teal">AI ✦✦✦</span></div>
+      <div class="step-desc">SKU: <strong>${sku}</strong> — Phân tích sâu trước khi đặt hàng. Làm song song trong khi chờ sample.</div>
+    </div>
+    <div class="tabs" id="deep-tabs">
+      ${['Gap Analysis','Content Hooks','Listing','Supplier Q&A','Margin Model','Files'].map((t,i)=>`<div class="tab ${i===0?'active':''}" onclick="deepTab(${i},this)">${t}</div>`).join('')}
+    </div>
+    <div id="deep-content">${deepTabContent(0,s,sku,sp)}</div>
+    <div class="step-nav">
+      <button class="btn ghost" onclick="navigate(5)">← Quay lại</button>
+      <button class="btn primary" onclick="saveState();navigate(7)">Tiếp theo: Test & Scale →</button>
+    </div>`;
+}
+
+function deepTab(idx, el) {
+  document.querySelectorAll('#deep-tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('deep-content').innerHTML = deepTabContent(idx, S.steps.deep, S.steps.pick.sku||'[SKU]', S.steps.sp.sp1||'[SP]');
+}
+
+function deepTabContent(idx, s, sku, sp) {
+  const tabs = [
+    () => `<div class="card">${buildPromptBox('Competitor review analysis',`Phân tích competitor cho: ${sku}\nSP nhắm: ${sp}\n\nReviews competitor (1★ và 3★):\n[PASTE 20–30 REVIEWS]\n\n4 lớp phân tích:\n1. Pattern complaint (tần suất)\n2. Bar tối thiểu phải đạt\n3. Unmet need chưa fulfill\n4. Content angle từ gap`,'deep-gap-prompt')}</div>
+     <div class="card"><div class="card-head"><div class="card-title">Gap Analysis — Kết quả</div></div><textarea placeholder="Paste gap analysis từ AI..." style="min-height:140px" oninput="S.steps.deep.gap=this.value">${s.gap||''}</textarea></div>`,
+
+    () => `<div class="card">${buildPromptBox('8 hook ideas TikTok',`SKU: ${sku} | SP: ${sp}\nGap: ${s.gap?s.gap.substring(0,80)+'...':'[từ tab Gap Analysis]'}\n\n8 hook ideas:\n- 4 dạng Problem-Solution\n- 3 dạng Before-After\n- 1 dạng Educational\n\nMỗi hook: câu/visual 3s + angle + format + độ khó quay`,'deep-hook-prompt')}</div>
+     <div class="card"><div class="card-head"><div class="card-title">Hook Ideas</div></div>${(s.hooks||['','']).map((h,i)=>`<div class="field"><label>Hook #${i+1}</label><textarea style="min-height:56px" placeholder="Hook ${i+1}..." oninput="S.steps.deep.hooks[${i}]=this.value">${h||''}</textarea></div>`).join('')}<button class="btn sm ghost" onclick="S.steps.deep.hooks.push('');deepTab(1,document.querySelectorAll('#deep-tabs .tab')[1])">+ Thêm hook</button></div>`,
+
+    () => `<div class="card">${buildPromptBox('Listing framework',`SKU: ${sku} | SP: ${sp}\nKeywords: [từ H10] | Gap fix: [từ gap analysis]\n\n1. Title ~150 ký tự (keyword đầu + SP)\n2. 5 bullets: SP/gap/baseline/use case/guarantee\n3. 10 backend keywords\nKhông dùng "best", "amazing"`,'deep-list-prompt')}</div>
+     <div class="card"><div class="card-head"><div class="card-title">Listing Draft</div></div><textarea placeholder="Title và bullets draft..." style="min-height:160px" oninput="S.steps.deep.listing=this.value">${s.listing||''}</textarea></div>`,
+
+    () => `<div class="card">${buildPromptBox('Supplier question list',`SKU: ${sku} | SP: ${sp}\nComplaint fix: [top 3 gaps]\nCOGS target: [$YY max]\n\n5 nhóm câu hỏi:\n1. Product specs (fix complaint)\n2. QC & testing\n3. Customization options\n4. Commercial terms\n5. Red flag detection`,'deep-sup-prompt')}</div>
+     <div class="card"><div class="card-head"><div class="card-title">Câu hỏi Supplier</div></div><textarea placeholder="Paste danh sách câu hỏi, đánh dấu đã hỏi..." style="min-height:160px" oninput="S.steps.deep.supplier_q=this.value">${s.supplier_q||''}</textarea></div>`,
+
+    () => `<div class="card">${buildPromptBox('Margin model',`SKU: ${sku}\nGiá bán: [$XX] | COGS: [$YY] | Kênh: [TikTok/Amazon]\n\n4 phần:\n1. Waterfall: giá → fee → COGS → margin + return buffer\n2. Break-even units/tháng\n3. COGS ceiling (net 25% và 30%)\n4. Sensitivity: return 8% vs 15%\n\nGhi [EST] nếu ước tính.`,'deep-mar-prompt')}</div>
+     <div class="card"><div class="card-head"><div class="card-title">Margin Model</div></div><textarea placeholder="Paste margin model từ AI, điền số thật..." style="min-height:160px" oninput="S.steps.deep.margin=this.value">${s.margin||''}</textarea></div>`,
+
+    () => `<div class="card"><div class="card-head"><div class="card-title">Files & Links</div></div>${buildAttachSection('deep','files','Ảnh sample, quote supplier, screenshot competitor...')}</div>`,
+  ];
+  return tabs[idx]();
+}
+
+// ── Step 8: Test ───────────────────────────────────────────────────────────
+function rTest() {
+  const s = S.steps.test;
+  const sku = S.steps.pick.sku || '[SKU]';
+  const kpiData = [
+    {key:'roas',  label:'ROAS',     target:'≥2.5x', thresh:2.5, isRev:false},
+    {key:'cvr',   label:'CVR %',    target:'≥3%',   thresh:3,   isRev:false},
+    {key:'ret',   label:'Return %', target:'<8%',   thresh:8,   isRev:true},
+    {key:'rev',   label:'Review ★', target:'≥4.2',  thresh:4.2, isRev:false},
+  ];
+
+  document.getElementById('content').innerHTML = `
+    ${progressBar(7)}
+    <div class="step-head">
+      <div class="step-title-row"><div class="step-title">Test & Scale</div><span class="badge badge-teal">AI ✦✦</span></div>
+      <div class="step-desc">SKU: <strong>${sku}</strong> — Theo dõi KPI, diagnose vấn đề, SOP, scale plan, post-mortem.</div>
+    </div>
+    <div class="grid-4">
+      ${kpiData.map(k => {
+        const val = parseFloat(s.kpi[k.key])||0;
+        const good = val>0 && (k.isRev ? val<k.thresh : val>=k.thresh);
+        const cls = val>0?(good?'good':'bad'):'';
+        return `<div class="metric-card">
+          <div class="metric-label">${k.label}</div>
+          <input type="number" step="0.1" class="kpi-input ${cls}" value="${s.kpi[k.key]||''}" placeholder="–"
+            oninput="S.steps.test.kpi.${k.key}=this.value;this.className='kpi-input ${cls}';saveState()">
+          <div class="metric-target">Target: ${k.target}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="tabs" id="test-tabs">
+      ${['Diagnose','SOP','Scale Plan','Post-mortem','Files'].map((t,i)=>`<div class="tab ${i===0?'active':''}" onclick="testTab(${i},this)">${t}</div>`).join('')}
+    </div>
+    <div id="test-content">${testTabContent(0,s,sku)}</div>
+    <div class="step-nav">
+      <button class="btn ghost" onclick="navigate(6)">← Quay lại</button>
+      <button class="btn primary" onclick="saveState();addToKB();toast('Đã lưu vào Knowledge Base')">Lưu vào Knowledge Base</button>
+    </div>`;
+}
+
+function testTab(idx, el) {
+  document.querySelectorAll('#test-tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('test-content').innerHTML = testTabContent(idx, S.steps.test, S.steps.pick.sku||'[SKU]');
+}
+
+function testTabContent(idx, s, sku) {
+  const tabs = [
+    ()=>`<div class="card">${buildPromptBox('Diagnose KPI thấp',`SKU ${sku}: ROAS=${s.kpi.roas||'?'}, CVR=${s.kpi.cvr||'?'}%, Return=${s.kpi.ret||'?'}%\n\nDiagnose:\n1. Vấn đề ở tầng nào?\n   (awareness/hook/consideration/conversion/post-purchase)\n2. Root cause khả năng cao nhất?\n3. Fix thứ tự: 48h → 1 tuần → structural\n4. Dấu hiệu nên dừng thay vì tiếp tục?`,'test-diag-prompt')}</div>
+    <div class="card"><div class="card-head"><div class="card-title">Ghi chú & Action items</div></div><textarea placeholder="Paste diagnose từ AI, action items..." style="min-height:120px" oninput="S.steps.test.notes=this.value">${s.notes||''}</textarea></div>`,
+
+    ()=>`<div class="card">${buildPromptBox('SOP Onboarding',`SKU: ${sku}\nKênh: [TikTok/Amazon] | Giá: [$XX] | COGS: [$YY]\nSupplier: [tên + lead time + MOQ]\nSP cần giữ: [SP chính]\nQC criteria: [điền]\n\n5 phần SOP:\n1. Checklist nhận hàng + QC\n2. Setup listing (title + bullets + images)\n3. Content brief (SP + hook + KHÔNG làm gì)\n4. KPI 2 tuần (ngưỡng scale/dừng)\n5. Inventory management (reorder trigger)`,'test-sop-prompt')}</div>
+    <div class="card"><div class="card-head"><div class="card-title">SOP Draft</div></div><textarea placeholder="SOP từ AI — team review trước khi dùng..." style="min-height:140px" oninput="S.steps.test.sop=this.value">${s.sop||''}</textarea></div>`,
+
+    ()=>`<div class="card">${buildPromptBox('Scaling plan',`SKU ${sku} vừa pass test.\nBudget: $[X]/ngày | Inventory: [Y] cái | Lead time: [Z] ngày\n\nCần:\n1. Inventory scaling (bao nhiêu lô tiếp theo, tại sao)\n2. Ad spend scaling (tăng từng bước không phá ROAS)\n3. Content scaling (video/tuần, angle tiếp tục hay test mới)\n4. Risk check (risk lớn nhất khi scale SKU này)`,'test-scale-prompt')}</div>
+    <div class="card"><div class="card-head"><div class="card-title">Scale Plan</div></div><textarea placeholder="Scale plan từ AI..." style="min-height:140px" oninput="S.steps.test.scale=this.value">${s.scale||''}</textarea></div>`,
+
+    ()=>`<div class="card">${buildPromptBox('Post-mortem',`SKU ${sku} — Kết quả: [PASS/FAIL/PARTIAL]\nKPI: ROAS=${s.kpi.roas||'?'}, CVR=${s.kpi.cvr||'?'}%, Return=${s.kpi.ret||'?'}%\n\n6 phần post-mortem:\n1. What worked (có số liệu)\n2. What didn't (root cause)\n3. Surprises\n4. Decisions made\n5. Lessons for next SKU\n6. Open questions`,'test-pm-prompt')}</div>
+    <div class="card"><div class="card-head"><div class="card-title">Post-mortem</div></div><textarea placeholder="Post-mortem sau khi kết thúc test..." style="min-height:140px" oninput="S.steps.test.postmortem=this.value">${s.postmortem||''}</textarea></div>`,
+
+    ()=>`<div class="card"><div class="card-head"><div class="card-title">Files & Links</div></div>${buildAttachSection('test','files','Screenshot KPI, ads dashboard, analytics...')}</div>`,
+  ];
+  return tabs[idx]();
+}
+
+function addToKB() {
+  const sc = S.steps.score.skus.find(sk=>sk.name===S.steps.pick.sku)||{};
+  S.kb.unshift({
+    id: Date.now(),
+    date: new Date().toLocaleDateString('vi'),
+    sku: S.steps.pick.sku||'Untitled',
+    session: S.session,
+    sp: S.steps.sp.sp1||'',
+    verdict: S.steps.pick.verdict||'',
+    score: {t1:sc.t1||0,t2:sc.t2||0,t3:sc.t3||0},
+    kpi: {...S.steps.test.kpi},
+    lesson: (S.steps.test.postmortem||'').substring(0,300),
+  });
+  if (S.kb.length > 60) S.kb.pop();
+  saveState();
+}
+
+// ── KB ─────────────────────────────────────────────────────────────────────
+function rKB() {
+  document.getElementById('content').innerHTML = `
+    <div class="step-head">
+      <div class="step-title-row"><div class="step-title">Knowledge Base</div><span class="badge badge-teal">Library</span></div>
+      <div class="step-desc">Tất cả SKU đã research được lưu lại để review và học hỏi.</div>
+    </div>
+    ${S.kb.length===0?`<div class="empty"><div class="empty-icon">○</div><div class="empty-title">Chưa có entry</div><div class="empty-sub">Hoàn thành Bước 8 và nhấn "Lưu vào Knowledge Base"</div></div>`:''}
+    ${S.kb.map((e,i)=>{
+      const total = (e.score.t1||0)+(e.score.t2||0)+(e.score.t3||0);
+      return `<div class="kb-card">
+        <div class="kb-head">
+          <div class="kb-title">${e.sku}</div>
+          <span class="badge ${e.verdict==='PICK'?'badge-proceed':e.verdict==='HOLD'?'badge-test':'badge-skip'}">${e.verdict||'–'}</span>
+          <div class="kb-meta">${e.date} · ${e.session}</div>
+        </div>
+        <div class="kb-grid">
+          <div class="kb-stat"><div class="kb-stat-label">Selling Point</div><div class="kb-stat-val" style="font-size:12px;font-family:'Inter'">${e.sp||'–'}</div></div>
+          <div class="kb-stat"><div class="kb-stat-label">Score</div><div class="kb-stat-val">${total>0?total+'/15':'–'}</div></div>
+          <div class="kb-stat"><div class="kb-stat-label">ROAS</div><div class="kb-stat-val">${e.kpi?.roas||'–'}</div></div>
+          <div class="kb-stat"><div class="kb-stat-label">Return %</div><div class="kb-stat-val">${e.kpi?.ret||'–'}${e.kpi?.ret?'%':''}</div></div>
+        </div>
+        ${e.lesson?`<div class="kb-lesson">${e.lesson}</div>`:''}
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn sm ghost" onclick="S.kb.splice(${i},1);saveState();renderStep(8)">Xóa</button>
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+
+// ── History ────────────────────────────────────────────────────────────────
+function rHistory() {
+  document.getElementById('content').innerHTML = `
+    <div class="step-head">
+      <div class="step-title-row"><div class="step-title">History</div><span class="badge badge-teal">Archive</span></div>
+      <div class="step-desc">Tất cả research sessions trước đây. Có thể khôi phục bất kỳ session nào.</div>
+    </div>
+    ${S.history.length===0?`<div class="empty"><div class="empty-icon">○</div><div class="empty-title">Chưa có session</div><div class="empty-sub">Nhấn "New Session" — session hiện tại tự động vào history</div></div>`:''}
+    ${S.history.map((h,i)=>`
+      <div class="kb-card">
+        <div class="kb-head">
+          <div class="kb-title">${h.name}</div>
+          <div class="kb-meta">${new Date(h.date).toLocaleDateString('vi')}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+          ${h.steps?.spy?.link?`<span class="badge badge-draft">Trigger: ${h.steps.spy.link.substring(0,35)}</span>`:''}
+          ${h.steps?.sp?.sp1?`<span class="badge badge-draft">SP: ${h.steps.sp.sp1.substring(0,30)}</span>`:''}
+          ${h.steps?.pick?.sku?`<span class="badge ${h.steps.pick.verdict==='PICK'?'badge-proceed':'badge-test'}">${h.steps.pick.sku}</span>`:''}
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn sm primary" onclick="restoreSession(${i})">Khôi phục</button>
+          <button class="btn sm ghost" onclick="S.history.splice(${i},1);saveState();renderStep(9)">Xóa</button>
+        </div>
+      </div>`).join('')}`;
+}
+
+function restoreSession(i) {
+  if (!confirm('Khôi phục session "'+S.history[i].name+'"?\nSession hiện tại sẽ được lưu vào history.')) return;
+  if (S.steps.spy.link || S.steps.sp.sp1) {
+    S.history.unshift({name:S.session, date:new Date().toISOString(), steps:JSON.parse(JSON.stringify(S.steps))});
+  }
+  const h = S.history.splice(i+1,1)[0];
+  S.session = h.name;
+  S.steps = h.steps;
+  saveState(); navigate(0); toast('Đã khôi phục: ' + h.name);
+}
+
+// ══════════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════════
+document.querySelectorAll('.nav-item').forEach((el,i) => {
+  el.addEventListener('click', () => { saveState(); navigate(i); });
+});
+
+loadState();
+navigate(S.step || 0);
+</script>
+</body>
+</html>

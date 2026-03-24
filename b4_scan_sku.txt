@@ -1,0 +1,37 @@
+===================================================
+BƯỚC 4 — SCAN SKU THEO HƯỚNG
+Generate danh sách SKU ứng viên để verify bằng tool thật
+===================================================
+
+Hướng research: [TÊN HƯỚNG ĐÃ CHỌN]
+Mô tả hướng: [1 CÂU MÔ TẢ SP NHẮM ĐẾN AI, GIẢI QUYẾT GÌ]
+Selling point anchor: [SP ĐÃ CONFIRM Ở B2]
+Tệp buyer: [DEMOGRAPHICS + CONTEXT MUA HÀNG]
+Giá bán target: [$XX – $YY]
+Kênh ưu tiên: [TIKTOK VTB / AMAZON STB / CẢ HAI]
+Loại trừ: [ĐIỆN TỬ / FRAGILE / SEASONAL / CẦN FDA / GIÁ TRÊN $X]
+
+List 15 SKU ứng viên cho hướng này.
+
+Mỗi SKU gồm:
+- Tên sản phẩm cụ thể (tên gọi thực tế trên market, không chung chung)
+- Giá bán est. trên US market
+- Kênh phù hợp: VTB / STB / cả hai
+- Bán được vì: 1 câu (phải liên quan trực tiếp đến selling point anchor)
+- Rủi ro chính: 1 câu (cụ thể, không nói chung)
+- TikTok-native: cao / trung / thấp + lý do 1 câu
+- Verdict: PROCEED / TEST FIRST / SKIP
+- Keyword verify: 1–2 từ để search trên Kalodata và Helium 10
+
+Sắp xếp từ tiềm năng cao → thấp.
+Mix: 60% SKU đang bán chạy trên market + 40% white space chưa ai fill.
+Với SKU white space: ghi rõ "WHITE SPACE —" ở đầu tên.
+
+---
+HƯỚNG DẪN SỬ DỤNG:
+- Điền ĐẦY ĐỦ 7 dòng input trước khi chạy
+- Sau khi có list: LẤY KEYWORD → CHẠY TRÊN KALODATA + HELIUM 10
+- Threshold verify: GMV ≥$500/ngày (Kalodata), SV ≥3,000/tháng (H10), COGS ≤40% giá bán (Accio)
+- SKU nào AI cho PROCEED nhưng Kalodata không thấy GMV → LOẠI
+- SKU nào AI cho TEST nhưng H10 SV cao → KÉO LÊN ƯU TIÊN
+- KHÔNG đặt hàng trước khi verify xong

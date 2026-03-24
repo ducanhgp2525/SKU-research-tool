@@ -1,0 +1,24 @@
+===================================================
+BƯỚC 1 — SPY SKU / TRIGGER
+Phân tích SKU đang win để tìm trigger cho hướng research
+===================================================
+
+Tôi đang spy SKU sau để tìm trigger cho hướng research:
+
+[PASTE LINK HOẶC MÔ TẢ: tên SP, giá bán, platform, link video nếu có]
+
+Hãy phân tích:
+1. SKU này đang win vì điều gì? (chỉ ra dấu hiệu win cụ thể)
+2. Tệp buyer thực sự là ai? (demographics, pain, context mua hàng)
+3. Kênh nào đang win chính — TikTok VTB, STB, hay Amazon?
+4. 3–5 keyword tôi nên dùng để verify demand trên Kalodata/Helium 10
+5. Cờ đỏ nào cần lưu ý (QC, seasonal, bão hòa, IP...)?
+
+Format ngắn, bullet, verdict thẳng.
+
+---
+HƯỚNG DẪN SỬ DỤNG:
+- Thay [PASTE LINK...] bằng link thật hoặc mô tả SKU
+- Có thể đính kèm ảnh chụp màn hình sản phẩm
+- Dùng keyword AI gợi ý để search trên Kalodata + Helium 10 (verify demand thật)
+- AI KHÔNG có real-time data — chỉ phân tích, không confirm số liệu

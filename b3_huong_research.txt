@@ -1,0 +1,30 @@
+===================================================
+BƯỚC 3 — PHÁT TRIỂN HƯỚNG RESEARCH
+Từ selling point → 8 hướng research có cấu trúc
+===================================================
+
+Context:
+- Direction đã approve: [VD: home organization / pet accessories / skincare tools]
+- Sub-direction: [VD: bathroom storage / dog grooming / facial massage]
+- Selling point cốt lõi: [VD: "tiết kiệm không gian + lắp không cần khoan"]
+- Tệp buyer US: [VD: renters 25–40 tuổi, sống apartment nhỏ]
+- Loại trừ: [VD: cần FDA / fragile / giá trên $60 / seasonal mạnh]
+
+Tạo 8 hướng research khác nhau dựa trên selling point và context trên.
+
+Mỗi hướng gồm:
+- Tên hướng (ngắn gọn, 3–5 từ)
+- Mô tả 1 câu: SP nhắm đến ai, giải quyết gì
+- 2–3 sub-direction cụ thể
+- 1 VTB angle (hook idea cho TikTok video)
+- Sơ bộ TikTok-native: cao / trung / thấp + lý do 1 câu
+
+Ưu tiên hướng mà đối thủ trên TikTok US chưa khai thác hết.
+
+---
+HƯỚNG DẪN SỬ DỤNG:
+- Điền ĐẦY ĐỦ 5 dòng context trước khi chạy — càng cụ thể output càng tốt
+- Chạy prompt này 2–3 lần với context khác nhau, tổng hợp lại
+- Team vote chọn 2–3 hướng để tiếp tục
+- Hướng được chọn: phải có ≥1 người TỰ TIN về VTB angle
+- Hướng bị loại: lưu lại để xem xét sau (không phải mãi mãi bỏ)

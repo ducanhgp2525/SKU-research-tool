@@ -1,0 +1,254 @@
+===================================================
+BƯỚC 5 — SCORING 3 TRỤ CỘT
+Áp rubric chuẩn lên SKU đã verify bằng data thật
+===================================================
+
+Score các SKU sau theo rubric 3 trụ cột. Thang điểm 1–5.
+
+RUBRIC:
+Trụ 1 — Commercial potential:
+  5 = Need rõ (GMV ≥$500/ngày hoặc SV ≥5,000/tháng), white space còn, WTP cao, evergreen
+  3 = Need có, cạnh tranh vừa hoặc seasonal nhẹ, GMV $200–500/ngày, còn room
+  1 = Bão hòa (top shop win chắc, review moat cao), need yếu, tệp buyer nhỏ
+
+Trụ 2 — TikTok-native (VTB):
+  5 = Hook tự nhiên trong 3 giây đầu bằng visual, before/after rõ, dễ quay no-face
+  3 = Cần creative effort để tạo hook, selling point cần demo hoặc voiceover
+  1 = Khó làm content hấp dẫn, selling point abstract, cần setup phức tạp
+
+Trụ 3 — Operations:
+  5 = COGS ≤30% giá bán, margin sau fees >40%, không fragile, không compliance, QC đơn giản
+  3 = Margin 25–40%, QC cần chú ý 1–2 điểm, lead time 30–45 ngày
+  1 = Fragile/oversize/compliance, margin <25%, return rate dự kiến >10%
+
+DATA THỰC TẾ (từ Kalodata / Helium 10 / Accio):
+[PASTE DATA: GMV/ngày, search volume, BSR top 5, giá supplier, estimated COGS]
+
+QUAN SÁT THỰC TẾ:
+[PASTE: video competitor có không, view trung bình, QC concern, fragile không]
+
+SKU CẦN SCORE:
+[LIST TÊN SKU — MỖI SKU 1 DÒNG]
+
+Output: bảng score 3 trụ cột + tổng + rank + 1 câu lý do pick/skip.
+
+---
+LƯU Ý QUAN TRỌNG:
+- Ngưỡng tối thiểu: tổng ≥10/15 mới tiếp tục. Dưới 8 → loại
+- Trụ 3 = 1 → LOẠI THẲNG, không cần xem tổng
+- AI hay over-score Trụ 2 — human phải sanity check: "Có thể quay no-face bằng điện thoại không?"
+- AI không biết supplier nào reliable → Trụ 3 từ AI là rough estimate, human phải confirm
+
+
+===================================================
+BƯỚC 6 — DEVIL'S ADVOCATE (TRƯỚC KHI PICK)
+Dùng AI tìm blind spot — KHÔNG để AI ra verdict
+===================================================
+
+Tôi đang cân nhắc chọn SKU này để đi test:
+
+Tên SP: [TÊN SKU]
+Lý do team chọn: [PASTE LÝ DO TEAM ĐANG THUYẾT PHỤC NHAU]
+Score bước 5: Commercial [X]/5 | TikTok [Y]/5 | Ops [Z]/5 | Tổng: [T]/15
+Kênh: [TIKTOK VTB / AMAZON / CẢ HAI]
+Giá bán target: [$XX] — COGS ước tính: [$YY]
+Tình trạng đối thủ TikTok: [CHƯA AI WIN / 1–2 SHOP WIN NHẸ / NHIỀU SHOP ĐANG WIN]
+
+Hãy đóng vai devil's advocate — phản biện theo 4 góc:
+
+1. DEMAND RISK: lý do demand này có thể không thật hoặc không đủ lớn
+2. EXECUTION RISK: lý do team có thể không execute được dù muốn
+3. OPERATIONS RISK: lý do margin thật có thể thấp hơn ước tính
+4. TIMING RISK: lý do đây có thể là thời điểm sai để vào
+
+Kết thúc mỗi góc bằng 1 câu hỏi tôi cần tự trả lời trước khi commit.
+KHÔNG kết luận nên chọn hay không — đó là quyết định của tôi.
+
+---
+LƯU Ý:
+- Đây là bước HUMAN GATE — AI chỉ tìm blind spot, không ra verdict
+- Checklist human bắt buộc trả lời 6 câu trước khi Pick (xem tài liệu training)
+- Nếu AI nói "bạn nên chọn SKU này" → ignore, hỏi lại với framing phản biện hơn
+
+
+===================================================
+BƯỚC 7A — COMPETITOR REVIEW ANALYSIS
+Tìm gap để differentiate trước khi test
+===================================================
+
+Phân tích competitor cho SKU tôi vừa pick: [TÊN SẢN PHẨM]
+Selling point mình nhắm: [SP ĐÃ CONFIRM]
+
+Reviews của top competitor — ưu tiên 1★ và 3★:
+---
+[PASTE 20–30 REVIEWS TỪ AMAZON]
+---
+
+Phân tích theo 4 lớp:
+
+LỚP 1 — PATTERN COMPLAINT
+Complaint nào xuất hiện nhiều nhất? (xếp theo tần suất)
+Complaint nào liên quan trực tiếp đến selling point của mình?
+Complaint nào mình fix được ở sourcing? Cái nào fix ở content?
+
+LỚP 2 — UNMET NEED
+Khách mua vì kỳ vọng gì nhưng chưa được fulfill?
+Câu "I wish this also..." xuất hiện trong review nào?
+
+LỚP 3 — BAR TỐI THIỂU
+Điều gì khách khen dù vẫn phàn nàn thứ khác?
+Đây là thứ mình PHẢI có — không có là chết, có rồi không phải differentiator.
+
+LỚP 4 — CONTENT ANGLE
+Gap nào trong complaint có thể làm hook TikTok?
+Dạng: "Tất cả [category] đều bị [complaint] — cái này thì không vì [reason]"
+
+
+===================================================
+BƯỚC 7B — CONTENT ANGLE & HOOK IDEAS
+8 hook ideas cho TikTok trước khi sample về
+===================================================
+
+Tôi cần content ideas cho SKU: [TÊN SẢN PHẨM]
+Selling point chính: [SP ĐÃ XÁC NHẬN]
+Gap từ competitor analysis: [TOP 3 GAP VỪA TÌM ĐƯỢC]
+Tệp buyer: [DEMOGRAPHICS + CONTEXT MUA HÀNG]
+Style kênh: [NO-FACE REVIEW / TRANSFORMATION / ASMR / PROBLEM-SOLUTION]
+Competitor đang làm gì: [MÔ TẢ NGẮN VIDEO VIRAL CỦA ĐỐI THỦ]
+
+Tạo 8 hook ideas. Phân loại:
+- 4 hook dạng Problem-Solution
+- 3 hook dạng Before-After / Transformation
+- 1 hook dạng Educational
+
+Với mỗi hook:
+- HOOK (0–3 giây): visual hoặc câu mở — cụ thể, không abstract
+- ANGLE: góc tiếp cận — khác đối thủ đang làm gì?
+- FORMAT: bao nhiêu giây / text overlay / CTA
+- KHÓ QUAY KHÔNG: dễ / cần prop / cần location cụ thể
+
+Ưu tiên hook không cần nói — visual tự nói lên.
+Đánh dấu top 3 hook convert tốt nhất và lý do.
+
+
+===================================================
+BƯỚC 7C — SUPPLIER QUESTION LIST
+Biết hỏi gì khi chat với supplier
+===================================================
+
+Tôi sắp chat với supplier về SKU: [TÊN SẢN PHẨM]
+Selling point cần giữ: [SP]
+Complaint của competitor mình muốn fix: [LIST TOP 3 COMPLAINT]
+Concern về QC: [NHỮNG GÌ MÌNH LO NHẤT]
+Kênh bán: [TIKTOK / AMAZON / CẢ HAI]
+COGS target: [$YY max]
+
+Tạo danh sách câu hỏi chia theo 5 nhóm:
+1. PRODUCT SPECS (fix complaint của competitor)
+2. QC & TESTING (test method, pass/fail criteria)
+3. CUSTOMIZATION (thay đổi được gì, MOQ tăng bao nhiêu)
+4. COMMERCIAL TERMS (MOQ, giá tier, lead time, payment, sample policy)
+5. RED FLAG DETECTION (câu hỏi detect supplier không reliable)
+
+
+===================================================
+BƯỚC 7D — MARGIN MODEL
+Tính ngược từ giá bán về COGS tối đa
+===================================================
+
+Tính margin model cho SKU: [TÊN SẢN PHẨM]
+Giá bán target: [$XX]
+Kênh: [TIKTOK SHOP / AMAZON FBA / CẢ HAI]
+COGS từ supplier: [$YY]
+Weight/dimension ước tính: [___]
+
+Tính 4 phần:
+1. WATERFALL MARGIN: Giá bán → Platform fee → Shipping/FBT → COGS → Gross margin
+   Thêm return buffer [5% / 8% / 10%]. Net margin thực tế?
+
+2. BREAK-EVEN: Cần bán bao nhiêu đơn/tháng? Nếu ROAS 2x/2.5x/3x → net margin?
+
+3. COGS CEILING: Muốn net ≥25% thì COGS max là bao nhiêu? Muốn ≥30%?
+
+4. SENSITIVITY: Return rate tăng 8% → 15% thì margin thay đổi thế nào?
+   Nếu phải discount 20% clear tồn kho test, vẫn dương không?
+
+Ghi rõ [EST] với số liệu ước tính.
+
+
+===================================================
+BƯỚC 8A — SOP ONBOARDING SKU MỚI
+===================================================
+
+Viết SOP onboarding cho SKU mới vừa được approve đi test:
+
+Tên SKU: [TÊN SẢN PHẨM]
+Kênh: [TIKTOK SHOP US / AMAZON FBA / CẢ HAI]
+Giá bán: [$XX] — COGS: [$YY]
+Supplier: [TÊN + LEAD TIME X NGÀY + MOQ Y CÁI]
+Selling point cần giữ đúng: [SP CHÍNH]
+QC pass/fail criteria: [NHỮNG GÌ ĐÃ CONFIRM KHI NHẬN SAMPLE]
+Return reason phổ biến của competitor: [TỪ REVIEW ANALYSIS]
+
+SOP gồm 5 phần — format checklist, ai cũng follow được:
+1. CHECKLIST NHẬN HÀNG & QC (pass/fail criteria + sampling rate + escalation)
+2. SETUP LISTING (title framework + 5 bullet key + image sequence)
+3. CONTENT BRIEF (SP ưu tiên + top 3 hook + những gì KHÔNG làm)
+4. KPI TEST 2 TUẦN (ngưỡng scale và ngưỡng dừng)
+5. INVENTORY MANAGEMENT (reorder trigger + xử lý tồn kho nếu fail)
+
+
+===================================================
+BƯỚC 8B — DIAGNOSE KPI THẤP
+Tìm root cause khi số test không đạt kỳ vọng
+===================================================
+
+SKU [TÊN] đang test — kết quả sau [X NGÀY]:
+
+SỐ LIỆU THỰC TẾ:
+- Impressions: ___
+- CTR (click/impression): ___%
+- CVR (order/click): ___%
+- ROAS: ___x
+- Return rate: ___%
+- Top return reason: [nếu biết]
+
+VIDEO PERFORMANCE:
+- Video #1: [X views, Y% watch time, Z comments]
+- Video #2: [tương tự]
+- Comment pattern: [khách đang nói gì nhiều nhất]
+
+KỲ VỌNG BAN ĐẦU:
+- CTR target: ___%  |  CVR target: ___%  |  ROAS target: ___x
+
+Diagnose:
+1. Vấn đề ở tầng nào? (awareness / hook / consideration / conversion / post-purchase)
+2. Root cause khả năng cao nhất?
+3. Thứ tự fix: quick fix 48h → medium fix 1 tuần → structural fix
+4. Dấu hiệu nào cho thấy nên dừng hẳn thay vì tiếp tục đổ tiền?
+
+
+===================================================
+BƯỚC 8C — POST-MORTEM
+Rút lesson sau khi kết thúc giai đoạn test
+===================================================
+
+Viết post-mortem cho SKU [TÊN] vừa kết thúc giai đoạn test.
+
+KẾT QUẢ: [PASS / FAIL / PARTIAL]
+
+SỐ LIỆU CUỐI:
+[PASTE KPI THỰC TẾ VS KPI TARGET]
+
+TIMELINE:
+[MÔ TẢ NGẮN: launch ngày nào, vấn đề gì gặp, fix gì]
+
+Post-mortem gồm 6 phần:
+1. WHAT WORKED — cụ thể, có số liệu
+2. WHAT DIDN'T — cụ thể, root cause nếu biết
+3. SURPRISES — điều không ngờ tới (tốt hoặc xấu)
+4. DECISIONS MADE — quyết định nào ảnh hưởng nhiều nhất đến kết quả
+5. LESSONS FOR NEXT SKU — 3–5 điều áp dụng được ngay
+6. OPEN QUESTIONS — câu hỏi vẫn chưa có câu trả lời rõ ràng
+
+Format ngắn gọn. Lưu vào Knowledge Base.
